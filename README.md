@@ -21,6 +21,11 @@ Shown only when the system grants write access.
 - **Action `fenecon.set_ess_power`:** kind (exactly / at most / at least), power
   in W (positive discharges, negative charges), optional duration. The value is
   resent every 30 s; FEMS drops it 60 s after the last one.
+- **Number *Set-point*** per storage system: shows the held value; writing it
+  sets "exactly".
+- **Safety:** a set-point without a duration ends unless it is sent again
+  within 20 minutes (option). An energy manager that stops working therefore
+  hands the storage system back to FEMS.
 - **Action `fenecon.release`** or the button *Release set-point* ends it.
 
 - **Settings** of the FEMS controllers appear on the storage system or the

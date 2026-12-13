@@ -86,13 +86,15 @@ def test_translations_cover_catalog() -> None:
     for name in ("strings.json", "translations/en.json", "translations/de.json"):
         data = json.loads((PKG / name).read_text(encoding="utf-8"))
         sensors = data["entity"]["sensor"]
-        assert set(sensors) == catalog.translation_keys() | {"setpoint"}, name
+        assert set(sensors) == catalog.translation_keys(), name
         for key, states in catalog.enum_states().items():
             assert set(sensors[key]["state"]) == states, (name, key)
         for platform in ("number", "select", "switch", "time"):
             expected = settings.translation_keys(platform)
             if platform == "select":
                 expected = expected | {"control_mode"}
+            if platform == "number":
+                expected = expected | {"setpoint"}
             assert set(data["entity"][platform]) == expected, (name, platform)
         for key, states in settings.select_states().items():
             assert set(data["entity"]["select"][key]["state"]) == states, (name, key)

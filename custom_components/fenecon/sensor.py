@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from aiofenecon import Component, PowerHold
+from aiofenecon import Component
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
@@ -42,10 +42,6 @@ async def async_setup_entry(
             data.system.components[item.component],
         )
         for item in plans
-    )
-    async_add_entities(
-        SetpointSensor(entry, data.control.hold(ess), data.system.components[ess])
-        for ess in data.control.ess
     )
 
 
@@ -96,32 +92,3 @@ class FeneconSensor(CoordinatorEntity[ModbusCoordinator | RestCoordinator], Sens
     def native_value(self) -> Any:
         data = self.coordinator.data or {}
         return self._plan.convert(data.get(self._plan.address))
-
-
-class SetpointSensor(SensorEntity):
-    """The set-point this integration currently holds on a storage system."""
-
-    _attr_has_entity_name = True
-    _attr_should_poll = False
-    _attr_translation_key = "setpoint"
-    _attr_device_class = SensorDeviceClass.POWER
-    _attr_native_unit_of_measurement = "W"
-    _attr_suggested_display_precision = 0
-
-    def __init__(self, entry: FeneconConfigEntry, hold: PowerHold, component: Component) -> None:
-        self._hold = hold
-        self._attr_unique_id = f"{unique_prefix(entry)}_{component.id}_setpoint"
-        self._attr_device_info = component_device(entry, component)
-
-    async def async_added_to_hass(self) -> None:
-        self.async_on_remove(self._hold.add_listener(self.async_write_ha_state))
-
-    @property
-    def native_value(self) -> float | None:
-        # No hold is 'unknown': 0 W would be a set-point of its own.
-        return self._hold.watts
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        mode = self._hold.mode
-        return {"mode": mode.name.lower() if mode else None}

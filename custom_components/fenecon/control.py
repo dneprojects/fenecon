@@ -24,7 +24,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import issue_registry as ir
 
-from .const import DOMAIN
+from .const import CONF_SETPOINT_TIMEOUT, DEFAULT_SETPOINT_TIMEOUT, DOMAIN
 from .settings import Setting
 
 # Every settings write goes to the system's flash storage.
@@ -85,6 +85,11 @@ class Control:
     ) -> None:
         if not self.external:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="fems_leads")
+        if duration is None:
+            # Whoever leads must renew the value; if it stops doing so (crash,
+            # automation off), the set-point ends and FEMS takes over again.
+            minutes = self._entry.options.get(CONF_SETPOINT_TIMEOUT, DEFAULT_SETPOINT_TIMEOUT)
+            duration = minutes * 60
         try:
             await self.hold(component).start(mode, watts, duration)
         except FeneconAccessError as err:

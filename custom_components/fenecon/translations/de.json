@@ -26,6 +26,7 @@
         "data": {
           "scan_fast": "Modbus-Abfrage (s)",
           "scan_slow": "REST-Abfrage (s)",
+          "setpoint_timeout": "Sollwert endet ohne Erneuerung nach (min)",
           "diagnostic_channels": "Alle Kanäle als deaktivierte Diagnose-Sensoren anlegen"
         }
       }
@@ -246,9 +247,6 @@
       },
       "voltage_l3": {
         "name": "Spannung L3"
-      },
-      "setpoint": {
-        "name": "Sollwert"
       }
     },
     "select": {
@@ -316,6 +314,9 @@
       },
       "reserve_reserve_soc": {
         "name": "Notstromreserve Ladestand"
+      },
+      "setpoint": {
+        "name": "Sollwert"
       }
     },
     "switch": {
@@ -365,7 +366,7 @@
         },
         "duration": {
           "name": "Dauer",
-          "description": "Leer: bis zur Freigabe."
+          "description": "Leer: endet, wenn er nicht innerhalb der Zeit aus den Optionen erneut gesendet wird."
         }
       }
     },

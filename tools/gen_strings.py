@@ -166,7 +166,7 @@ TEXT: dict[str, tuple[str, str]] = {
     "mode_at_least": ("At least (limits charging)", "Mindestens (begrenzt Laden)"),
     "s_set": ("Set storage power", "Speicherleistung vorgeben"),
     "s_set_desc": (
-        "Holds a power set-point on the storage system until it is released or the duration ends.",
+        "Holds a power set-point on the storage system until it is released or its time is over.",
         "Hält einen Leistungs-Sollwert am Speicher, bis er freigegeben wird oder die Dauer endet.",
     ),
     "s_release": ("Release set-point", "Sollwert freigeben"),
@@ -187,7 +187,10 @@ TEXT: dict[str, tuple[str, str]] = {
         "Positiv entlädt, negativ lädt.",
     ),
     "f_duration": ("Duration", "Dauer"),
-    "f_duration_desc": ("Empty: until released.", "Leer: bis zur Freigabe."),
+    "f_duration_desc": (
+        "Empty: ends unless sent again within the time set in the options.",
+        "Leer: endet, wenn er nicht innerhalb der Zeit aus den Optionen erneut gesendet wird.",
+    ),
     "x_fems_leads": (
         "FEMS leads the storage system. Set Control to External first.",
         "FEMS führt den Speicher. Zuerst Führung auf Extern stellen.",
@@ -214,6 +217,10 @@ TEXT: dict[str, tuple[str, str]] = {
         "Still active in FEMS: {controllers}. Switch them off while the storage system is controlled externally.",
         "In FEMS noch aktiv: {controllers}. Ausschalten, solange der Speicher extern geführt wird.",
     ),
+    "setpoint_timeout": (
+        "Set-point ends unless renewed within (min)",
+        "Sollwert endet ohne Erneuerung nach (min)",
+    ),
     "diagnostic_channels": (
         "Create all channels as disabled diagnostic sensors",
         "Alle Kanäle als deaktivierte Diagnose-Sensoren anlegen",
@@ -232,7 +239,6 @@ def build(lang: int) -> dict[str, object]:
         if key in enums:
             item["state"] = {state: STATES[state][lang] for state in sorted(enums[key])}
         sensors[key] = item
-    sensors["setpoint"] = {"name": t("setpoint")}
 
     def named(platform: str) -> dict[str, dict[str, object]]:
         return {
@@ -268,7 +274,15 @@ def build(lang: int) -> dict[str, object]:
         "options": {
             "step": {
                 "init": {
-                    "data": {k: t(k) for k in ("scan_fast", "scan_slow", "diagnostic_channels")}
+                    "data": {
+                        k: t(k)
+                        for k in (
+                            "scan_fast",
+                            "scan_slow",
+                            "setpoint_timeout",
+                            "diagnostic_channels",
+                        )
+                    }
                 }
             }
         },
@@ -276,7 +290,7 @@ def build(lang: int) -> dict[str, object]:
         "entity": {
             "sensor": sensors,
             "select": selects,
-            "number": named("number"),
+            "number": {**named("number"), "setpoint": {"name": t("setpoint")}},
             "switch": named("switch"),
             "time": named("time"),
             "button": {"release_setpoint": {"name": t("release_setpoint")}},

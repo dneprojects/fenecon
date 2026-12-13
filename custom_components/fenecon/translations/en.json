@@ -26,6 +26,7 @@
         "data": {
           "scan_fast": "Modbus interval (s)",
           "scan_slow": "REST interval (s)",
+          "setpoint_timeout": "Set-point ends unless renewed within (min)",
           "diagnostic_channels": "Create all channels as disabled diagnostic sensors"
         }
       }
@@ -246,9 +247,6 @@
       },
       "voltage_l3": {
         "name": "Voltage L3"
-      },
-      "setpoint": {
-        "name": "Set-point"
       }
     },
     "select": {
@@ -316,6 +314,9 @@
       },
       "reserve_reserve_soc": {
         "name": "Emergency reserve charge"
+      },
+      "setpoint": {
+        "name": "Set-point"
       }
     },
     "switch": {
@@ -349,7 +350,7 @@
   "services": {
     "set_ess_power": {
       "name": "Set storage power",
-      "description": "Holds a power set-point on the storage system until it is released or the duration ends.",
+      "description": "Holds a power set-point on the storage system until it is released or its time is over.",
       "fields": {
         "device_id": {
           "name": "Storage system",
@@ -365,7 +366,7 @@
         },
         "duration": {
           "name": "Duration",
-          "description": "Empty: until released."
+          "description": "Empty: ends unless sent again within the time set in the options."
         }
       }
     },
