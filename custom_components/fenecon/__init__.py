@@ -1,0 +1,96 @@
+"""FENECON FEMS: local REST/JSON and Modbus/TCP (read-only in this version)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from aiofenecon import Fenecon, FeneconAuthError, FeneconError, System
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_HOST, CONF_PORT, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from .const import (
+    CONF_MODBUS_PORT,
+    CONF_SCAN_FAST,
+    CONF_SCAN_SLOW,
+    DEFAULT_MODBUS_PORT,
+    DEFAULT_PORT,
+    DEFAULT_SCAN_FAST,
+    DEFAULT_SCAN_SLOW,
+    DOMAIN,
+    MANUFACTURER,
+)
+from .coordinator import ModbusCoordinator, RestCoordinator
+
+PLATFORMS = [Platform.SENSOR]
+
+
+@dataclass(slots=True)
+class FeneconData:
+    client: Fenecon
+    system: System
+    rest: RestCoordinator
+    modbus: ModbusCoordinator | None
+
+
+type FeneconConfigEntry = ConfigEntry[FeneconData]
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: FeneconConfigEntry) -> bool:
+    host: str = entry.data[CONF_HOST]
+    client = Fenecon(
+        host,
+        port=entry.data.get(CONF_PORT, DEFAULT_PORT),
+        modbus_port=entry.data.get(CONF_MODBUS_PORT, DEFAULT_MODBUS_PORT) or None,
+        session=async_get_clientsession(hass),
+    )
+    try:
+        system = await client.discover()
+    except FeneconAuthError as err:
+        await client.close()
+        raise ConfigEntryError(str(err)) from err
+    except FeneconError as err:
+        await client.close()
+        raise ConfigEntryNotReady(str(err)) from err
+
+    rest = RestCoordinator(
+        hass, entry, client, entry.options.get(CONF_SCAN_SLOW, DEFAULT_SCAN_SLOW)
+    )
+    modbus: ModbusCoordinator | None = None
+    if client.modbus_addresses:
+        modbus = ModbusCoordinator(
+            hass, entry, client, entry.options.get(CONF_SCAN_FAST, DEFAULT_SCAN_FAST)
+        )
+        await modbus.async_refresh()
+        if not modbus.last_update_success:
+            # The table was readable but its values are not: REST covers them.
+            await modbus.async_shutdown()
+            modbus = None
+
+    entry.runtime_data = FeneconData(client, system, rest, modbus)
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, entry.entry_id)},
+        manufacturer=MANUFACTURER,
+        model="FEMS",
+        name=entry.title,
+        sw_version=system.version,
+        configuration_url=f"http://{host}",
+    )
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_reload))
+    return True
+
+
+async def _reload(hass: HomeAssistant, entry: FeneconConfigEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: FeneconConfigEntry) -> bool:
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        await entry.runtime_data.client.close()
+    return unloaded

@@ -1,0 +1,252 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "FENECON energy storage",
+        "description": "Address of the FEMS in your network. Components are detected automatically.",
+        "data": {
+          "host": "Host or IP address",
+          "port": "REST port",
+          "modbus_port": "Modbus/TCP port (0 = off)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No connection to this address.",
+      "invalid_auth": "The system rejected the read password.",
+      "not_fems": "No FEMS answers at this address."
+    },
+    "abort": {
+      "already_configured": "This system is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_fast": "Modbus interval (s)",
+          "scan_slow": "REST interval (s)",
+          "diagnostic_channels": "Create all channels as disabled diagnostic sensors"
+        }
+      }
+    }
+  },
+  "device": {
+    "ess": {
+      "name": "Storage system {id}"
+    },
+    "battery": {
+      "name": "Battery {id}"
+    },
+    "battery_inverter": {
+      "name": "Inverter {id}"
+    },
+    "charger": {
+      "name": "PV string {id}"
+    },
+    "meter": {
+      "name": "Meter {id}"
+    },
+    "pv_inverter": {
+      "name": "PV inverter {id}"
+    },
+    "evcs": {
+      "name": "Charging station {id}"
+    },
+    "io": {
+      "name": "Relay board {id}"
+    },
+    "other": {
+      "name": "Component {id}"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active_charge_energy": {
+        "name": "Charged"
+      },
+      "active_consumption_energy": {
+        "name": "Energy consumed"
+      },
+      "active_discharge_energy": {
+        "name": "Discharged"
+      },
+      "active_power": {
+        "name": "Power"
+      },
+      "active_power_l1": {
+        "name": "Power L1"
+      },
+      "active_power_l2": {
+        "name": "Power L2"
+      },
+      "active_power_l3": {
+        "name": "Power L3"
+      },
+      "active_power_limit": {
+        "name": "Power limit"
+      },
+      "active_production_energy": {
+        "name": "Energy produced"
+      },
+      "actual_energy": {
+        "name": "Energy"
+      },
+      "actual_power": {
+        "name": "Power"
+      },
+      "allowed_charge_power": {
+        "name": "Allowed charge power"
+      },
+      "allowed_discharge_power": {
+        "name": "Allowed discharge power"
+      },
+      "capacity": {
+        "name": "Capacity"
+      },
+      "charge_power": {
+        "name": "Charging power"
+      },
+      "consumption_active_energy": {
+        "name": "Consumption energy"
+      },
+      "consumption_active_power": {
+        "name": "Consumption"
+      },
+      "current": {
+        "name": "Current"
+      },
+      "current_l1": {
+        "name": "Current L1"
+      },
+      "current_l2": {
+        "name": "Current L2"
+      },
+      "current_l3": {
+        "name": "Current L3"
+      },
+      "dc_discharge_power": {
+        "name": "DC discharge power"
+      },
+      "energy_session": {
+        "name": "Session energy"
+      },
+      "ess_active_charge_energy": {
+        "name": "Storage charged"
+      },
+      "ess_active_discharge_energy": {
+        "name": "Storage discharged"
+      },
+      "ess_active_power": {
+        "name": "Storage power"
+      },
+      "ess_dc_charge_energy": {
+        "name": "Storage charged DC"
+      },
+      "ess_dc_discharge_energy": {
+        "name": "Storage discharged DC"
+      },
+      "ess_discharge_power": {
+        "name": "Storage discharge power"
+      },
+      "ess_soc": {
+        "name": "Battery charge"
+      },
+      "frequency": {
+        "name": "Frequency"
+      },
+      "grid_active_power": {
+        "name": "Grid power"
+      },
+      "grid_buy_active_energy": {
+        "name": "Grid import"
+      },
+      "grid_mode": {
+        "name": "Grid mode",
+        "state": {
+          "off_grid": "Off grid",
+          "on_grid": "On grid"
+        }
+      },
+      "grid_sell_active_energy": {
+        "name": "Grid export"
+      },
+      "max_cell_temperature": {
+        "name": "Highest cell temperature"
+      },
+      "max_cell_voltage": {
+        "name": "Highest cell voltage"
+      },
+      "min_cell_temperature": {
+        "name": "Lowest cell temperature"
+      },
+      "min_cell_voltage": {
+        "name": "Lowest cell voltage"
+      },
+      "phases": {
+        "name": "Phases"
+      },
+      "production_ac_active_energy": {
+        "name": "AC production energy"
+      },
+      "production_ac_active_power": {
+        "name": "AC production"
+      },
+      "production_active_energy": {
+        "name": "Production energy"
+      },
+      "production_active_power": {
+        "name": "Production"
+      },
+      "production_dc_active_energy": {
+        "name": "DC production energy"
+      },
+      "production_dc_actual_power": {
+        "name": "DC production"
+      },
+      "reactive_power": {
+        "name": "Reactive power"
+      },
+      "soc": {
+        "name": "Charge"
+      },
+      "soh": {
+        "name": "Health"
+      },
+      "state": {
+        "name": "State",
+        "state": {
+          "fault": "Fault",
+          "info": "Info",
+          "ok": "OK",
+          "warning": "Warning"
+        }
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "charging": "Charging",
+          "energy_limit_reached": "Energy limit reached",
+          "error": "Error",
+          "finished": "Finished",
+          "not_ready": "Not ready",
+          "ready": "Ready",
+          "rejected": "Charging rejected",
+          "starting": "Starting"
+        }
+      },
+      "voltage": {
+        "name": "Voltage"
+      },
+      "voltage_l1": {
+        "name": "Voltage L1"
+      },
+      "voltage_l2": {
+        "name": "Voltage L2"
+      },
+      "voltage_l3": {
+        "name": "Voltage L3"
+      }
+    }
+  }
+}

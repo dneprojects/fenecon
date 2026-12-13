@@ -1,0 +1,252 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "FENECON-Stromspeicher",
+        "description": "Adresse des FEMS im Netzwerk. Die Komponenten werden automatisch erkannt.",
+        "data": {
+          "host": "Hostname oder IP-Adresse",
+          "port": "REST-Port",
+          "modbus_port": "Modbus/TCP-Port (0 = aus)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Verbindung zu dieser Adresse.",
+      "invalid_auth": "Das System lehnt das Lese-Passwort ab.",
+      "not_fems": "Unter dieser Adresse antwortet kein FEMS."
+    },
+    "abort": {
+      "already_configured": "Dieses System ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_fast": "Modbus-Abfrage (s)",
+          "scan_slow": "REST-Abfrage (s)",
+          "diagnostic_channels": "Alle Kanäle als deaktivierte Diagnose-Sensoren anlegen"
+        }
+      }
+    }
+  },
+  "device": {
+    "ess": {
+      "name": "Speichersystem {id}"
+    },
+    "battery": {
+      "name": "Batterie {id}"
+    },
+    "battery_inverter": {
+      "name": "Wechselrichter {id}"
+    },
+    "charger": {
+      "name": "PV-Strang {id}"
+    },
+    "meter": {
+      "name": "Zähler {id}"
+    },
+    "pv_inverter": {
+      "name": "PV-Wechselrichter {id}"
+    },
+    "evcs": {
+      "name": "Wallbox {id}"
+    },
+    "io": {
+      "name": "Relaisbaugruppe {id}"
+    },
+    "other": {
+      "name": "Komponente {id}"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active_charge_energy": {
+        "name": "Geladen"
+      },
+      "active_consumption_energy": {
+        "name": "Energie bezogen"
+      },
+      "active_discharge_energy": {
+        "name": "Entladen"
+      },
+      "active_power": {
+        "name": "Leistung"
+      },
+      "active_power_l1": {
+        "name": "Leistung L1"
+      },
+      "active_power_l2": {
+        "name": "Leistung L2"
+      },
+      "active_power_l3": {
+        "name": "Leistung L3"
+      },
+      "active_power_limit": {
+        "name": "Leistungsgrenze"
+      },
+      "active_production_energy": {
+        "name": "Energie erzeugt"
+      },
+      "actual_energy": {
+        "name": "Energie"
+      },
+      "actual_power": {
+        "name": "Leistung"
+      },
+      "allowed_charge_power": {
+        "name": "Erlaubte Ladeleistung"
+      },
+      "allowed_discharge_power": {
+        "name": "Erlaubte Entladeleistung"
+      },
+      "capacity": {
+        "name": "Kapazität"
+      },
+      "charge_power": {
+        "name": "Ladeleistung"
+      },
+      "consumption_active_energy": {
+        "name": "Verbrauchte Energie"
+      },
+      "consumption_active_power": {
+        "name": "Verbrauch"
+      },
+      "current": {
+        "name": "Strom"
+      },
+      "current_l1": {
+        "name": "Strom L1"
+      },
+      "current_l2": {
+        "name": "Strom L2"
+      },
+      "current_l3": {
+        "name": "Strom L3"
+      },
+      "dc_discharge_power": {
+        "name": "Entladeleistung DC"
+      },
+      "energy_session": {
+        "name": "Energie Ladevorgang"
+      },
+      "ess_active_charge_energy": {
+        "name": "Speicher geladen"
+      },
+      "ess_active_discharge_energy": {
+        "name": "Speicher entladen"
+      },
+      "ess_active_power": {
+        "name": "Speicherleistung"
+      },
+      "ess_dc_charge_energy": {
+        "name": "Speicher geladen DC"
+      },
+      "ess_dc_discharge_energy": {
+        "name": "Speicher entladen DC"
+      },
+      "ess_discharge_power": {
+        "name": "Speicher-Entladeleistung"
+      },
+      "ess_soc": {
+        "name": "Ladestand"
+      },
+      "frequency": {
+        "name": "Frequenz"
+      },
+      "grid_active_power": {
+        "name": "Netzleistung"
+      },
+      "grid_buy_active_energy": {
+        "name": "Netzbezug"
+      },
+      "grid_mode": {
+        "name": "Netzbetrieb",
+        "state": {
+          "off_grid": "Inselbetrieb",
+          "on_grid": "Netzbetrieb"
+        }
+      },
+      "grid_sell_active_energy": {
+        "name": "Einspeisung"
+      },
+      "max_cell_temperature": {
+        "name": "Höchste Zelltemperatur"
+      },
+      "max_cell_voltage": {
+        "name": "Höchste Zellspannung"
+      },
+      "min_cell_temperature": {
+        "name": "Niedrigste Zelltemperatur"
+      },
+      "min_cell_voltage": {
+        "name": "Niedrigste Zellspannung"
+      },
+      "phases": {
+        "name": "Phasen"
+      },
+      "production_ac_active_energy": {
+        "name": "Erzeugte Energie AC"
+      },
+      "production_ac_active_power": {
+        "name": "Erzeugung AC"
+      },
+      "production_active_energy": {
+        "name": "Erzeugte Energie"
+      },
+      "production_active_power": {
+        "name": "Erzeugung"
+      },
+      "production_dc_active_energy": {
+        "name": "Erzeugte Energie DC"
+      },
+      "production_dc_actual_power": {
+        "name": "Erzeugung DC"
+      },
+      "reactive_power": {
+        "name": "Blindleistung"
+      },
+      "soc": {
+        "name": "Ladestand"
+      },
+      "soh": {
+        "name": "Gesundheit"
+      },
+      "state": {
+        "name": "Zustand",
+        "state": {
+          "fault": "Störung",
+          "info": "Hinweis",
+          "ok": "In Ordnung",
+          "warning": "Warnung"
+        }
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "charging": "Lädt",
+          "energy_limit_reached": "Energiegrenze erreicht",
+          "error": "Fehler",
+          "finished": "Beendet",
+          "not_ready": "Nicht bereit",
+          "ready": "Bereit",
+          "rejected": "Laden abgelehnt",
+          "starting": "Startet"
+        }
+      },
+      "voltage": {
+        "name": "Spannung"
+      },
+      "voltage_l1": {
+        "name": "Spannung L1"
+      },
+      "voltage_l2": {
+        "name": "Spannung L2"
+      },
+      "voltage_l3": {
+        "name": "Spannung L3"
+      }
+    }
+  }
+}
