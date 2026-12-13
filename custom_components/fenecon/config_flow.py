@@ -21,12 +21,10 @@ from .const import (
     CONF_MODBUS_PORT,
     CONF_SCAN_FAST,
     CONF_SCAN_SLOW,
-    CONF_SETPOINT_TIMEOUT,
     DEFAULT_MODBUS_PORT,
     DEFAULT_PORT,
     DEFAULT_SCAN_FAST,
     DEFAULT_SCAN_SLOW,
-    DEFAULT_SETPOINT_TIMEOUT,
     DOMAIN,
 )
 
@@ -95,10 +93,6 @@ class FeneconOptionsFlow(OptionsFlow):
                 vol.Required(
                     CONF_SCAN_SLOW, default=options.get(CONF_SCAN_SLOW, DEFAULT_SCAN_SLOW)
                 ): vol.All(vol.Coerce(int), vol.Range(min=10, max=600)),
-                vol.Required(
-                    CONF_SETPOINT_TIMEOUT,
-                    default=options.get(CONF_SETPOINT_TIMEOUT, DEFAULT_SETPOINT_TIMEOUT),
-                ): vol.All(vol.Coerce(int), vol.Range(min=1, max=240)),
                 vol.Required(CONF_DIAGNOSTICS, default=options.get(CONF_DIAGNOSTICS, False)): bool,
             }
         )

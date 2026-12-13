@@ -24,7 +24,8 @@ Shown only when the system grants write access.
 - **Number *Set-point*** per storage system: shows the held value; writing it
   sets "exactly".
 - **Safety:** a set-point without a duration ends unless it is sent again
-  within 20 minutes (option). An energy manager that stops working therefore
+  within the time of the number *Set-point expiry* (20 minutes by default).
+  An energy manager that stops working therefore
   hands the storage system back to FEMS.
 - **Action `fenecon.release`** or the button *Release set-point* ends it.
 

@@ -26,7 +26,6 @@
         "data": {
           "scan_fast": "Modbus-Abfrage (s)",
           "scan_slow": "REST-Abfrage (s)",
-          "setpoint_timeout": "Sollwert endet ohne Erneuerung nach (min)",
           "diagnostic_channels": "Alle Kanäle als deaktivierte Diagnose-Sensoren anlegen"
         }
       }
@@ -317,6 +316,9 @@
       },
       "setpoint": {
         "name": "Sollwert"
+      },
+      "setpoint_timeout": {
+        "name": "Sollwert-Ablauf"
       }
     },
     "switch": {
@@ -366,7 +368,7 @@
         },
         "duration": {
           "name": "Dauer",
-          "description": "Leer: endet, wenn er nicht innerhalb der Zeit aus den Optionen erneut gesendet wird."
+          "description": "Leer: endet, wenn er nicht innerhalb des Sollwert-Ablaufs erneut gesendet wird."
         }
       }
     },

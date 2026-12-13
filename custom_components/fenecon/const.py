@@ -7,7 +7,6 @@ CONF_MODBUS_PORT = "modbus_port"
 CONF_SCAN_FAST = "scan_fast"
 CONF_SCAN_SLOW = "scan_slow"
 CONF_DIAGNOSTICS = "diagnostic_channels"
-CONF_SETPOINT_TIMEOUT = "setpoint_timeout"
 
 DEFAULT_PORT = 80
 DEFAULT_MODBUS_PORT = 502

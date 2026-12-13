@@ -188,8 +188,8 @@ TEXT: dict[str, tuple[str, str]] = {
     ),
     "f_duration": ("Duration", "Dauer"),
     "f_duration_desc": (
-        "Empty: ends unless sent again within the time set in the options.",
-        "Leer: endet, wenn er nicht innerhalb der Zeit aus den Optionen erneut gesendet wird.",
+        "Empty: ends unless sent again within the set-point expiry.",
+        "Leer: endet, wenn er nicht innerhalb des Sollwert-Ablaufs erneut gesendet wird.",
     ),
     "x_fems_leads": (
         "FEMS leads the storage system. Set Control to External first.",
@@ -218,8 +218,8 @@ TEXT: dict[str, tuple[str, str]] = {
         "In FEMS noch aktiv: {controllers}. Ausschalten, solange der Speicher extern geführt wird.",
     ),
     "setpoint_timeout": (
-        "Set-point ends unless renewed within (min)",
-        "Sollwert endet ohne Erneuerung nach (min)",
+        "Set-point expiry",
+        "Sollwert-Ablauf",
     ),
     "diagnostic_channels": (
         "Create all channels as disabled diagnostic sensors",
@@ -279,7 +279,6 @@ def build(lang: int) -> dict[str, object]:
                         for k in (
                             "scan_fast",
                             "scan_slow",
-                            "setpoint_timeout",
                             "diagnostic_channels",
                         )
                     }
@@ -290,7 +289,11 @@ def build(lang: int) -> dict[str, object]:
         "entity": {
             "sensor": sensors,
             "select": selects,
-            "number": {**named("number"), "setpoint": {"name": t("setpoint")}},
+            "number": {
+                **named("number"),
+                "setpoint": {"name": t("setpoint")},
+                "setpoint_timeout": {"name": t("setpoint_timeout")},
+            },
             "switch": named("switch"),
             "time": named("time"),
             "button": {"release_setpoint": {"name": t("release_setpoint")}},

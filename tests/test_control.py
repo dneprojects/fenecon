@@ -66,6 +66,7 @@ async def test_no_controls_without_write_access(hass: HomeAssistant) -> None:
     registry = er.async_get(hass)
     assert registry.async_get_entity_id("select", DOMAIN, "fems123_control_mode") is None
     assert registry.async_get_entity_id("number", DOMAIN, "fems123_ess0_setpoint") is None
+    assert registry.async_get_entity_id("number", DOMAIN, "fems123_setpoint_timeout") is None
     assert registry.async_get_entity_id("button", DOMAIN, "fems123_ess0_release_setpoint") is None
     with pytest.raises(ServiceValidationError) as error:
         await _set(hass, power=1000)
@@ -196,8 +197,14 @@ async def test_external_survives_restart_without_setpoint(hass: HomeAssistant) -
 
 async def test_setpoint_without_duration_expires(hass: HomeAssistant) -> None:
     """A leader that stops sending must not pin the storage system forever."""
-    await _setup(hass, edge_config=WRITE_APP, setpoint_timeout=7)
+    entry = await _setup(hass, edge_config=WRITE_APP)
     await _external(hass)
+    timeout = _entity(hass, "number", "setpoint_timeout")
+    assert float(hass.states.get(timeout).state) == 20
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": timeout, "value": 7}, blocking=True
+    )
+    assert entry.runtime_data.control.setpoint_timeout == 7
     with patch.object(PowerHold, "start", autospec=True) as start:
         await _set(hass, power=-3000)
         assert start.call_args.args[1:] == (EssMode.EQUALS, -3000, 7 * 60)
@@ -253,3 +260,19 @@ async def test_setpoint_number_writes(hass: HomeAssistant) -> None:
     )
     assert client.writes[-1] == ("ess0", "SetActivePowerEquals", 0)
     assert entry.runtime_data.control.hold("ess0").active
+
+
+async def test_expiry_survives_restart(hass: HomeAssistant) -> None:
+    from homeassistant.components.number import NumberExtraStoredData
+    from pytest_homeassistant_custom_component.common import mock_restore_cache_with_extra_data
+
+    stored = NumberExtraStoredData(240, 1, 1, "min", 45).as_dict()
+    mock_restore_cache_with_extra_data(
+        hass, [(State("number.fems123_set_point_expiry", "45"), stored)]
+    )
+    entry = await _setup(hass, edge_config=WRITE_APP)
+    timeout = _entity(hass, "number", "setpoint_timeout")
+    if timeout != "number.fems123_set_point_expiry":
+        pytest.fail(f"entity id differs: {timeout}")
+    assert entry.runtime_data.control.setpoint_timeout == 45
+    assert float(hass.states.get(timeout).state) == 45

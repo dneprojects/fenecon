@@ -94,7 +94,7 @@ def test_translations_cover_catalog() -> None:
             if platform == "select":
                 expected = expected | {"control_mode"}
             if platform == "number":
-                expected = expected | {"setpoint"}
+                expected = expected | {"setpoint", "setpoint_timeout"}
             assert set(data["entity"][platform]) == expected, (name, platform)
         for key, states in settings.select_states().items():
             assert set(data["entity"]["select"][key]["state"]) == states, (name, key)

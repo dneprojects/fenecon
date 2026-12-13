@@ -26,7 +26,6 @@
         "data": {
           "scan_fast": "Modbus interval (s)",
           "scan_slow": "REST interval (s)",
-          "setpoint_timeout": "Set-point ends unless renewed within (min)",
           "diagnostic_channels": "Create all channels as disabled diagnostic sensors"
         }
       }
@@ -317,6 +316,9 @@
       },
       "setpoint": {
         "name": "Set-point"
+      },
+      "setpoint_timeout": {
+        "name": "Set-point expiry"
       }
     },
     "switch": {
@@ -366,7 +368,7 @@
         },
         "duration": {
           "name": "Duration",
-          "description": "Empty: ends unless sent again within the time set in the options."
+          "description": "Empty: ends unless sent again within the set-point expiry."
         }
       }
     },

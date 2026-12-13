@@ -2,7 +2,8 @@
 
 ## 0.4.0
 
-- A set-point without a duration ends unless it is sent again within 20 minutes (option).
+- A set-point without a duration ends unless it is sent again within the time of the number "Set-point expiry" (20 minutes by default).
+- Brand icon and logo.
 - The set-point of a storage system is a number entity that can be written; it replaces the set-point sensor.
 
 ## 0.3.0
