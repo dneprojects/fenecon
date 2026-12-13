@@ -11,6 +11,7 @@ from aiofenecon.rest import Channel
 import pure_loader
 
 catalog = pure_loader.pure("catalog")
+settings = pure_loader.pure("settings")
 PKG = Path(__file__).resolve().parent.parent / "custom_components" / "fenecon"
 
 
@@ -88,5 +89,80 @@ def test_translations_cover_catalog() -> None:
         assert set(sensors) == catalog.translation_keys() | {"setpoint"}, name
         for key, states in catalog.enum_states().items():
             assert set(sensors[key]["state"]) == states, (name, key)
+        for platform in ("number", "select", "switch", "time"):
+            expected = settings.translation_keys(platform)
+            if platform == "select":
+                expected = expected | {"control_mode"}
+            assert set(data["entity"][platform]) == expected, (name, platform)
+        for key, states in settings.select_states().items():
+            assert set(data["entity"]["select"][key]["state"]) == states, (name, key)
         hub = {Kind.SUM, Kind.META, Kind.SYSTEM, Kind.CONTROLLER}
         assert set(data["device"]) == {k.value for k in Kind if k not in hub}, name
+
+
+def _controllers(edge: dict | None = None):
+    inventory = [
+        Channel("ess0", "Soc", "INTEGER", "RO", "%"),
+        Channel("evcs0", "ChargePower", "INTEGER", "RO", "W"),
+        Channel("ctrlEmergencyCapacityReserve0", "_PropertyReserveSoc", value=10),
+        Channel("ctrlEmergencyCapacityReserve0", "_PropertyEssId", value="ess0"),
+        Channel("ctrlEvcs0", "_PropertyChargeMode", value="FORCE_CHARGE"),
+        Channel("ctrlEvcsCluster0", "_PropertyChargeMode", value="X"),
+        Channel("ctrlBalancing0", "_PropertyMode", value="X"),
+    ]
+    return build_system(inventory, edge)
+
+
+def test_property_channel() -> None:
+    assert settings.property_channel("reserveSoc") == "_PropertyReserveSoc"
+    assert settings.property_channel("ess.id") == "_PropertyEssId"
+
+
+def test_settings_from_mirror_channels_only() -> None:
+    found = {s.unique_suffix: s for s in settings.plan_settings(_controllers())}
+    # Only properties the system reports are offered; unknown controllers are ignored.
+    assert set(found) == {"ctrlEmergencyCapacityReserve0_reserve_soc", "ctrlEvcs0_charge_mode"}
+    reserve = found["ctrlEmergencyCapacityReserve0_reserve_soc"]
+    assert reserve.device == "ess0" and reserve.initial == 10
+    assert reserve.address == "ctrlEmergencyCapacityReserve0/_PropertyReserveSoc"
+    assert reserve.translation_key == "reserve_reserve_soc"
+    charge = found["ctrlEvcs0_charge_mode"]
+    # The target of the controller is unknown here: the setting sits on the hub.
+    assert charge.device is None
+    assert charge.options == ("FORCE_CHARGE", "EXCESS_POWER")
+
+
+def test_settings_with_edge_config() -> None:
+    edge = {
+        "components": {
+            "ctrlEvcs0": {
+                "factoryId": "Controller.Evcs",
+                "properties": {"evcs.id": "evcs0", "chargeMode": "SMART", "enabledCharging": True},
+            },
+            "ctrlGridOptimizedCharge0": {
+                "factoryId": "Controller.Ess.GridOptimizedCharge",
+                "properties": {"ess.id": "ess0", "mode": "AUTOMATIC", "manualTargetTime": "17:00"},
+            },
+        },
+        "factories": {
+            "Controller.Ess.GridOptimizedCharge": {
+                "properties": [
+                    {
+                        "id": "mode",
+                        "schema": {"options": [{"value": "OFF"}, {"value": "AUTOMATIC"}]},
+                    }
+                ]
+            }
+        },
+    }
+    system = _controllers(edge)
+    found = {s.unique_suffix: s for s in settings.plan_settings(system, system.factories)}
+    charge = found["ctrlEvcs0_charge_mode"]
+    assert charge.device == "evcs0"
+    # A value the catalog does not know stays selectable.
+    assert charge.options == ("FORCE_CHARGE", "EXCESS_POWER", "SMART")
+    assert found["ctrlEvcs0_enabled_charging"].initial is True
+    # The system's own option list wins over the built-in one.
+    assert found["ctrlGridOptimizedCharge0_mode"].options == ("OFF", "AUTOMATIC")
+    assert found["ctrlGridOptimizedCharge0_manual_target_time"].spec.platform == "time"
+    assert found["ctrlGridOptimizedCharge0_mode"].address is None

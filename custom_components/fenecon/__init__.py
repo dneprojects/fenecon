@@ -28,8 +28,16 @@ from .const import (
 from .control import Control
 from .coordinator import ModbusCoordinator, RestCoordinator
 from .services import async_setup_services
+from .settings import Setting, plan_settings
 
-PLATFORMS = [Platform.BUTTON, Platform.SELECT, Platform.SENSOR]
+PLATFORMS = [
+    Platform.BUTTON,
+    Platform.NUMBER,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+    Platform.TIME,
+]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -40,6 +48,7 @@ class FeneconData:
     rest: RestCoordinator
     modbus: ModbusCoordinator | None
     control: Control
+    settings: list[Setting]
 
 
 type FeneconConfigEntry = ConfigEntry[FeneconData]
@@ -84,7 +93,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: FeneconConfigEntry) -> b
             modbus = None
 
     control = Control(hass, entry, client, system)
-    entry.runtime_data = FeneconData(client, system, rest, modbus, control)
+    # Settings are changed through JSON-RPC, which only the REST write app offers.
+    settings = plan_settings(system, system.factories) if system.write_access else []
+    entry.runtime_data = FeneconData(client, system, rest, modbus, control, settings)
     dr.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id,
         identifiers={(DOMAIN, entry.entry_id)},

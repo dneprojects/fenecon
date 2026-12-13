@@ -27,6 +27,8 @@ INVENTORY = [
     Channel("ess0", "ActivePower", "INTEGER", "RO", "W", value=800),
     Channel("meter0", "ActivePower", "INTEGER", "RO", "W", value=None),
     Channel("meter0", "Frequency", "INTEGER", "RO", "mHz", value=50000),
+    Channel("evcs0", "ChargePower", "INTEGER", "RO", "W", value=0),
+    Channel("ctrlEmergencyCapacityReserve0", "_PropertyReserveSoc", "INTEGER", "RO", "", value=10),
 ]
 USER_INPUT = {"host": "192.168.1.50", "port": 80, "modbus_port": 502}
 
@@ -49,6 +51,7 @@ class FakeFenecon:
         self.system = None
         self.rest_reads: list[list[str]] = []
         self.writes: list[tuple[str, str, float]] = []
+        self.config_writes: list[tuple[str, dict[str, Any]]] = []
         self.closed = False
 
     async def discover(self):
@@ -75,6 +78,11 @@ class FakeFenecon:
         self.rest_reads.append(sorted(addresses))
         known = {c.address: c for c in INVENTORY}
         return {a: known[a] for a in addresses if a in known}
+
+    async def update_config(self, component: str, **properties: Any) -> None:
+        if self.write_error is not None:
+            raise self.write_error
+        self.config_writes.append((component, properties))
 
     async def close(self) -> None:
         self.closed = True
@@ -154,7 +162,8 @@ async def test_setup_rest_only(hass: HomeAssistant) -> None:
     client = entry.runtime_data.client
     # Only enabled entities are polled: the disabled frequency is not requested.
     assert client.rest_reads[-1] == [
-        "_sum/EssSoc", "_sum/GridActivePower", "ess0/ActivePower", "meter0/ActivePower",
+        "_sum/EssSoc", "_sum/GridActivePower", "ess0/ActivePower", "evcs0/ChargePower",
+        "meter0/ActivePower",
     ]  # fmt: skip
 
     registry = er.async_get(hass)
@@ -186,7 +195,7 @@ async def test_setup_with_modbus(hass: HomeAssistant) -> None:
     grid = registry.async_get_entity_id("sensor", DOMAIN, "fems123__sum/GridActivePower")
     assert hass.states.get(grid).state == "unknown"
     # Sum values come over Modbus and are not asked again over REST.
-    assert client.rest_reads[-1] == ["ess0/ActivePower", "meter0/ActivePower"]
+    assert client.rest_reads[-1] == ["ess0/ActivePower", "evcs0/ChargePower", "meter0/ActivePower"]
 
 
 async def test_not_ready_when_unreachable(hass: HomeAssistant) -> None:

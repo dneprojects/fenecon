@@ -1,4 +1,4 @@
-"""Set-points for the storage systems and who leads them.
+"""Set-points for the storage systems, who leads them, and controller settings.
 
 FEMS keeps optimising on its own. Set-points are therefore only accepted while
 the user has chosen external control; switching back releases them.
@@ -6,6 +6,7 @@ the user has chosen external control; switching back releases them.
 
 from __future__ import annotations
 
+from time import monotonic
 from typing import Any
 
 from aiofenecon import (
@@ -24,6 +25,10 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import issue_registry as ir
 
 from .const import DOMAIN
+from .settings import Setting
+
+# Every settings write goes to the system's flash storage.
+MIN_SETTING_INTERVAL = 10.0
 
 # FEMS controllers that move the storage by their own plan.
 _COMPETING = ("timeofusetariff", "time-of-use-tariff", "gridoptimizedcharge")
@@ -64,6 +69,7 @@ class Control:
         ]
         self.external = False
         self._holds: dict[str, PowerHold] = {}
+        self._setting_written: dict[tuple[str, str], float] = {}
 
     @property
     def available(self) -> bool:
@@ -91,6 +97,31 @@ class Control:
                 translation_key="write_failed",
                 translation_placeholders={"error": str(err)},
             ) from err
+
+    async def set_setting(self, setting: Setting, value: Any) -> None:
+        """Change a controller property; too frequent changes are refused."""
+        key = (setting.component, setting.spec.prop)
+        last = self._setting_written.get(key)
+        if last is not None and monotonic() - last < MIN_SETTING_INTERVAL:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="setting_too_often"
+            )
+        try:
+            await self._client.update_config(setting.component, **{setting.spec.prop: value})
+        except FeneconAccessError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="no_write_access"
+            ) from err
+        except FeneconError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="write_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        self._setting_written[key] = monotonic()
+        self._system.components[setting.component].properties[setting.spec.prop] = value
+        if self.external:
+            await self.set_external(True)  # the hint depends on controller modes
 
     async def release(self, component: str | None = None) -> None:
         """Release one hold or all of them."""

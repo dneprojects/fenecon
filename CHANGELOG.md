@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Controller settings as entities: emergency reserve, grid-optimised charging, time-of-use tariff, charging station.
+- A setting is written only when it changes, and not more often than every 10 s.
+
 ## 0.2.0
 
 - Storage set-points: actions `fenecon.set_ess_power` and `fenecon.release`; the value is resent until released.

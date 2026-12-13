@@ -252,12 +252,83 @@
       }
     },
     "select": {
+      "evcs_charge_mode": {
+        "name": "Lademodus",
+        "state": {
+          "excess_power": "Überschussladen",
+          "force_charge": "Sofortladen"
+        }
+      },
+      "evcs_priority": {
+        "name": "Vorrang",
+        "state": {
+          "car": "Auto",
+          "storage": "Speicher"
+        }
+      },
+      "grid_charge_delay_charge_risk_level": {
+        "name": "Netzdienliche Beladung Risiko",
+        "state": {
+          "high": "Hoch",
+          "low": "Niedrig",
+          "medium": "Mittel"
+        }
+      },
+      "grid_charge_mode": {
+        "name": "Netzdienliche Beladung",
+        "state": {
+          "automatic": "Automatik",
+          "manual": "Manuell",
+          "off": "Aus"
+        }
+      },
+      "tariff_control_mode": {
+        "name": "Zeitvariabler Tarif Verhalten",
+        "state": {
+          "charge_consumption": "Laden aus dem Netz",
+          "delay_discharge": "Entladen verzögern"
+        }
+      },
+      "tariff_mode": {
+        "name": "Zeitvariabler Tarif",
+        "state": {
+          "automatic": "Automatik",
+          "off": "Aus"
+        }
+      },
       "control_mode": {
         "name": "Führung",
         "state": {
           "fems": "FEMS",
           "external": "Extern"
         }
+      }
+    },
+    "number": {
+      "evcs_default_charge_min_power": {
+        "name": "Mindestladeleistung (Überschuss)"
+      },
+      "evcs_energy_session_limit": {
+        "name": "Energiegrenze je Ladevorgang"
+      },
+      "evcs_force_charge_min_power": {
+        "name": "Ladeleistung je Phase (Sofortladen)"
+      },
+      "reserve_reserve_soc": {
+        "name": "Notstromreserve Ladestand"
+      }
+    },
+    "switch": {
+      "evcs_enabled_charging": {
+        "name": "Laden freigegeben"
+      },
+      "reserve_is_reserve_soc_enabled": {
+        "name": "Notstromreserve"
+      }
+    },
+    "time": {
+      "grid_charge_manual_target_time": {
+        "name": "Netzdienliche Beladung Zielzeit"
       }
     },
     "button": {
@@ -324,12 +395,15 @@
     },
     "unknown_device": {
       "message": "Dieses Gerät ist kein steuerbares Speichersystem."
+    },
+    "setting_too_often": {
+      "message": "Diese Einstellung wurde gerade geändert. Einige Sekunden warten."
     }
   },
   "issues": {
     "competing_controllers": {
       "title": "FEMS-Regler können externen Sollwerten widersprechen",
-      "description": "In FEMS noch aktiv: {controllers}. Im FEMS-Monitoring ausschalten, solange der Speicher extern geführt wird."
+      "description": "In FEMS noch aktiv: {controllers}. Ausschalten, solange der Speicher extern geführt wird."
     }
   }
 }

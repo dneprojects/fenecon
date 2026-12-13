@@ -23,6 +23,11 @@ Shown only when the system grants write access.
   resent every 30 s; FEMS drops it 60 s after the last one.
 - **Action `fenecon.release`** or the button *Release set-point* ends it.
 
+- **Settings** of the FEMS controllers appear on the storage system or the
+  charging station: emergency reserve, grid-optimised charging, time-of-use
+  tariff, charge mode and limits. They need the REST/JSON write app. Each
+  change is stored in the FEMS flash memory, so do not automate them in short cycles.
+
 The integration does not optimise anything itself; that is the job of an
 energy manager calling these actions.
 

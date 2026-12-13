@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 import pure_loader  # noqa: E402
 
 catalog = pure_loader.pure("catalog")
+settings = pure_loader.pure("settings")
 PKG = ROOT / "custom_components" / "fenecon"
 
 # translation key -> (English, German)
@@ -71,7 +72,46 @@ SENSORS: dict[str, tuple[str, str]] = {
     "energy_session": ("Session energy", "Energie Ladevorgang"),
     "phases": ("Phases", "Phasen"),
 }
+SETTINGS: dict[str, tuple[str, str]] = {
+    "reserve_is_reserve_soc_enabled": ("Emergency reserve", "Notstromreserve"),
+    "reserve_reserve_soc": ("Emergency reserve charge", "Notstromreserve Ladestand"),
+    "grid_charge_mode": ("Grid-optimised charging", "Netzdienliche Beladung"),
+    "grid_charge_manual_target_time": (
+        "Grid-optimised charging target time",
+        "Netzdienliche Beladung Zielzeit",
+    ),
+    "grid_charge_delay_charge_risk_level": (
+        "Grid-optimised charging risk",
+        "Netzdienliche Beladung Risiko",
+    ),
+    "tariff_mode": ("Time-of-use tariff", "Zeitvariabler Tarif"),
+    "tariff_control_mode": ("Time-of-use tariff behaviour", "Zeitvariabler Tarif Verhalten"),
+    "evcs_enabled_charging": ("Charging enabled", "Laden freigegeben"),
+    "evcs_charge_mode": ("Charge mode", "Lademodus"),
+    "evcs_priority": ("Priority", "Vorrang"),
+    "evcs_force_charge_min_power": (
+        "Charging power per phase (immediate)",
+        "Ladeleistung je Phase (Sofortladen)",
+    ),
+    "evcs_default_charge_min_power": (
+        "Minimum charging power (surplus)",
+        "Mindestladeleistung (Überschuss)",
+    ),
+    "evcs_energy_session_limit": ("Energy limit per session", "Energiegrenze je Ladevorgang"),
+}
 STATES: dict[str, tuple[str, str]] = {
+    "off": ("Off", "Aus"),
+    "automatic": ("Automatic", "Automatik"),
+    "manual": ("Manual", "Manuell"),
+    "low": ("Low", "Niedrig"),
+    "medium": ("Medium", "Mittel"),
+    "high": ("High", "Hoch"),
+    "charge_consumption": ("Charge from grid", "Laden aus dem Netz"),
+    "delay_discharge": ("Delay discharging", "Entladen verzögern"),
+    "force_charge": ("Immediate", "Sofortladen"),
+    "excess_power": ("Surplus", "Überschussladen"),
+    "car": ("Car", "Auto"),
+    "storage": ("Storage", "Speicher"),
     "ok": ("OK", "In Ordnung"),
     "info": ("Info", "Hinweis"),
     "warning": ("Warning", "Warnung"),
@@ -162,13 +202,17 @@ TEXT: dict[str, tuple[str, str]] = {
         "This device is not a controllable storage system.",
         "Dieses Gerät ist kein steuerbares Speichersystem.",
     ),
+    "x_setting_too_often": (
+        "This setting was changed a moment ago. Wait a few seconds.",
+        "Diese Einstellung wurde gerade geändert. Einige Sekunden warten.",
+    ),
     "issue_title": (
         "FEMS controllers may contradict external set-points",
         "FEMS-Regler können externen Sollwerten widersprechen",
     ),
     "issue_desc": (
-        "Still active in FEMS: {controllers}. Switch them off in the FEMS monitoring while the storage system is controlled externally.",
-        "In FEMS noch aktiv: {controllers}. Im FEMS-Monitoring ausschalten, solange der Speicher extern geführt wird.",
+        "Still active in FEMS: {controllers}. Switch them off while the storage system is controlled externally.",
+        "In FEMS noch aktiv: {controllers}. Ausschalten, solange der Speicher extern geführt wird.",
     ),
     "diagnostic_channels": (
         "Create all channels as disabled diagnostic sensors",
@@ -189,6 +233,20 @@ def build(lang: int) -> dict[str, object]:
             item["state"] = {state: STATES[state][lang] for state in sorted(enums[key])}
         sensors[key] = item
     sensors["setpoint"] = {"name": t("setpoint")}
+
+    def named(platform: str) -> dict[str, dict[str, object]]:
+        return {
+            key: {"name": SETTINGS[key][lang]}
+            for key in sorted(settings.translation_keys(platform))
+        }
+
+    selects = named("select")
+    for key, states in settings.select_states().items():
+        selects[key]["state"] = {s: STATES[s][lang] for s in sorted(states)}
+    selects["control_mode"] = {
+        "name": t("control_mode"),
+        "state": {"fems": t("lead_fems"), "external": t("lead_external")},
+    }
     modes = {k: t(f"mode_{k}") for k in ("equals", "at_most", "at_least")}
     device_field = {"name": t("f_device"), "description": t("f_device_desc")}
     return {
@@ -217,12 +275,10 @@ def build(lang: int) -> dict[str, object]:
         "device": {key: {"name": names[lang]} for key, names in DEVICES.items()},
         "entity": {
             "sensor": sensors,
-            "select": {
-                "control_mode": {
-                    "name": t("control_mode"),
-                    "state": {"fems": t("lead_fems"), "external": t("lead_external")},
-                }
-            },
+            "select": selects,
+            "number": named("number"),
+            "switch": named("switch"),
+            "time": named("time"),
             "button": {"release_setpoint": {"name": t("release_setpoint")}},
         },
         "selector": {"setpoint_mode": {"options": modes}},
@@ -251,6 +307,7 @@ def build(lang: int) -> dict[str, object]:
                 "write_failed",
                 "device_required",
                 "unknown_device",
+                "setting_too_often",
             )
         },
         "issues": {

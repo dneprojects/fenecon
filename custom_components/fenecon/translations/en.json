@@ -252,12 +252,83 @@
       }
     },
     "select": {
+      "evcs_charge_mode": {
+        "name": "Charge mode",
+        "state": {
+          "excess_power": "Surplus",
+          "force_charge": "Immediate"
+        }
+      },
+      "evcs_priority": {
+        "name": "Priority",
+        "state": {
+          "car": "Car",
+          "storage": "Storage"
+        }
+      },
+      "grid_charge_delay_charge_risk_level": {
+        "name": "Grid-optimised charging risk",
+        "state": {
+          "high": "High",
+          "low": "Low",
+          "medium": "Medium"
+        }
+      },
+      "grid_charge_mode": {
+        "name": "Grid-optimised charging",
+        "state": {
+          "automatic": "Automatic",
+          "manual": "Manual",
+          "off": "Off"
+        }
+      },
+      "tariff_control_mode": {
+        "name": "Time-of-use tariff behaviour",
+        "state": {
+          "charge_consumption": "Charge from grid",
+          "delay_discharge": "Delay discharging"
+        }
+      },
+      "tariff_mode": {
+        "name": "Time-of-use tariff",
+        "state": {
+          "automatic": "Automatic",
+          "off": "Off"
+        }
+      },
       "control_mode": {
         "name": "Control",
         "state": {
           "fems": "FEMS",
           "external": "External"
         }
+      }
+    },
+    "number": {
+      "evcs_default_charge_min_power": {
+        "name": "Minimum charging power (surplus)"
+      },
+      "evcs_energy_session_limit": {
+        "name": "Energy limit per session"
+      },
+      "evcs_force_charge_min_power": {
+        "name": "Charging power per phase (immediate)"
+      },
+      "reserve_reserve_soc": {
+        "name": "Emergency reserve charge"
+      }
+    },
+    "switch": {
+      "evcs_enabled_charging": {
+        "name": "Charging enabled"
+      },
+      "reserve_is_reserve_soc_enabled": {
+        "name": "Emergency reserve"
+      }
+    },
+    "time": {
+      "grid_charge_manual_target_time": {
+        "name": "Grid-optimised charging target time"
       }
     },
     "button": {
@@ -324,12 +395,15 @@
     },
     "unknown_device": {
       "message": "This device is not a controllable storage system."
+    },
+    "setting_too_often": {
+      "message": "This setting was changed a moment ago. Wait a few seconds."
     }
   },
   "issues": {
     "competing_controllers": {
       "title": "FEMS controllers may contradict external set-points",
-      "description": "Still active in FEMS: {controllers}. Switch them off in the FEMS monitoring while the storage system is controlled externally."
+      "description": "Still active in FEMS: {controllers}. Switch them off while the storage system is controlled externally."
     }
   }
 }
