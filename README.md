@@ -1,5 +1,9 @@
 # FENECON for Home Assistant
 
+> **Beta, unofficial.** Not affiliated with FENECON GmbH; FENECON and its logo are
+> trademarks of FENECON GmbH. Built from the public interface documentation and
+> tested against a simulated system only. Reports from real systems are welcome.
+
 Local integration for FENECON energy storage systems (FEMS) over the documented
 REST/JSON and Modbus/TCP interfaces. No cloud, no extra FEMS app needed for reading.
 

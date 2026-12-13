@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.4.0
+## 0.4.0-beta.1
+
+First public beta.
 
 - A set-point without a duration ends unless it is sent again within the time of the number "Set-point expiry" (20 minutes by default).
 - Brand icon and logo.
