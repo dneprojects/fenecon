@@ -12,14 +12,13 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 from aiofenecon import EssMode, FeneconAccessError, PowerHold
 from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from pytest_homeassistant_custom_component.common import mock_restore_cache
 
 from custom_components.fenecon.const import DOMAIN
 
-from .test_integration import FakeFenecon, _setup
+from .test_integration import FakeFenecon, _setup, device_of
 
 WRITE_APP = {
     "components": {
@@ -95,7 +94,7 @@ async def test_set_replace_and_release(hass: HomeAssistant) -> None:
     assert float(state.state) == -3000 and state.attributes["mode"] == "equals"
 
     # Addressed by the storage device, with another kind: replaces the first.
-    device = dr.async_get(hass).async_get_device({(DOMAIN, f"{entry.entry_id}_ess0")})
+    device = device_of(hass, entry, f"{entry.entry_id}_ess0")
     await _set(hass, device_id=device.id, mode="at_most", power=0, duration={"minutes": 15})
     assert client.writes[-1] == ("ess0", "SetActivePowerLessOrEquals", 0)
     state = hass.states.get(setpoint)
@@ -155,12 +154,12 @@ async def test_refused_write_is_reported(hass: HomeAssistant) -> None:
 async def test_wrong_device_is_rejected(hass: HomeAssistant) -> None:
     entry = await _setup(hass, edge_config=WRITE_APP)
     await _external(hass)
-    meter = dr.async_get(hass).async_get_device({(DOMAIN, f"{entry.entry_id}_meter0")})
+    meter = device_of(hass, entry, f"{entry.entry_id}_meter0")
     with pytest.raises(ServiceValidationError) as error:
         await _set(hass, device_id=meter.id, power=500)
     assert error.value.translation_key == "unknown_device"
     # The hub stands for its only storage system.
-    hub = dr.async_get(hass).async_get_device({(DOMAIN, entry.entry_id)})
+    hub = device_of(hass, entry, entry.entry_id)
     await _set(hass, device_id=hub.id, power=500)
     assert entry.runtime_data.client.writes == [("ess0", "SetActivePowerEquals", 500)]
 

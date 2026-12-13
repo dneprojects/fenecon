@@ -12,12 +12,11 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 from aiofenecon import FeneconConnectionError
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.fenecon.const import DOMAIN
 
-from .test_integration import FakeFenecon, _setup
+from .test_integration import FakeFenecon, _setup, device_of
 
 EDGE = {
     "components": {
@@ -68,9 +67,9 @@ async def test_no_settings_without_write_app(hass: HomeAssistant) -> None:
 
 async def test_settings_sit_on_the_device_they_act_on(hass: HomeAssistant) -> None:
     entry = await _setup(hass, edge_config=EDGE)
-    registry, devices = er.async_get(hass), dr.async_get(hass)
-    ess = devices.async_get_device({(DOMAIN, f"{entry.entry_id}_ess0")})
-    evcs = devices.async_get_device({(DOMAIN, f"{entry.entry_id}_evcs0")})
+    registry = er.async_get(hass)
+    ess = device_of(hass, entry, f"{entry.entry_id}_ess0")
+    evcs = device_of(hass, entry, f"{entry.entry_id}_evcs0")
     reserve = _entity(hass, "number", "ctrlEmergencyCapacityReserve0_reserve_soc")
     assert registry.async_get(reserve).device_id == ess.id
     charge = _entity(hass, "select", "ctrlEvcs0_charge_mode")

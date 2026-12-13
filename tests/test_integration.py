@@ -33,6 +33,14 @@ INVENTORY = [
 USER_INPUT = {"host": "192.168.1.50", "port": 80, "modbus_port": 502}
 
 
+def device_of(hass: HomeAssistant, entry: Any, identifier: str) -> dr.DeviceEntry:
+    """The entry's device with this identifier (works across registry API versions)."""
+    for device in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id):
+        if (DOMAIN, identifier) in device.identifiers:
+            return device
+    raise AssertionError(f"no device {identifier}")
+
+
 @pytest.fixture(autouse=True)
 def _enable(enable_custom_integrations: None) -> None:
     return
@@ -175,10 +183,9 @@ async def test_setup_rest_only(hass: HomeAssistant) -> None:
     frequency = registry.async_get_entity_id("sensor", DOMAIN, "fems123_meter0/Frequency")
     assert registry.async_get(frequency).disabled
 
-    devices = dr.async_get(hass)
-    hub = devices.async_get_device({(DOMAIN, entry.entry_id)})
+    hub = device_of(hass, entry, entry.entry_id)
     assert hub.sw_version == "2026.11.3"
-    ess = devices.async_get_device({(DOMAIN, f"{entry.entry_id}_ess0")})
+    ess = device_of(hass, entry, f"{entry.entry_id}_ess0")
     assert ess.via_device_id == hub.id
     assert registry.async_get(soc).device_id == hub.id
 
