@@ -85,7 +85,7 @@ def test_translations_cover_catalog() -> None:
     for name in ("strings.json", "translations/en.json", "translations/de.json"):
         data = json.loads((PKG / name).read_text(encoding="utf-8"))
         sensors = data["entity"]["sensor"]
-        assert set(sensors) == catalog.translation_keys(), name
+        assert set(sensors) == catalog.translation_keys() | {"setpoint"}, name
         for key, states in catalog.enum_states().items():
             assert set(sensors[key]["state"]) == states, (name, key)
         hub = {Kind.SUM, Kind.META, Kind.SYSTEM, Kind.CONTROLLER}

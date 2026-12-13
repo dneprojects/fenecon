@@ -9,7 +9,7 @@ import pytest
 
 pytest.importorskip("pytest_homeassistant_custom_component")
 
-from aiofenecon import FeneconConnectionError, FeneconNotFoundError, build_system
+from aiofenecon import FeneconConnectionError, FeneconNotFoundError, PowerHold, build_system
 from aiofenecon.rest import Channel
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.core import HomeAssistant
@@ -40,16 +40,28 @@ class FakeFenecon:
     """Stands in for aiofenecon.Fenecon: REST only, or with Modbus for _sum."""
 
     modbus_values: dict[str, Any] | None = None
+    # None: no write app. Otherwise the edge config JSON-RPC would return.
+    edge_config: dict[str, Any] | None = None
+    write_error: Exception | None = None
 
     def __init__(self, host: str, **kwargs: Any) -> None:
         self.host = host
         self.system = None
         self.rest_reads: list[list[str]] = []
+        self.writes: list[tuple[str, str, float]] = []
         self.closed = False
 
     async def discover(self):
-        self.system = build_system(INVENTORY)
+        self.system = build_system(INVENTORY, self.edge_config)
         return self.system
+
+    def power_hold(self, component: str = "ess0", *, interval: float = 30.0) -> PowerHold:
+        async def write(channel: str, watts: float) -> None:
+            if self.write_error is not None:
+                raise self.write_error
+            self.writes.append((component, channel, watts))
+
+        return PowerHold(write, interval=interval)
 
     @property
     def modbus_addresses(self) -> set[str]:
@@ -68,8 +80,15 @@ class FakeFenecon:
         self.closed = True
 
 
-async def _setup(hass: HomeAssistant, modbus: dict[str, Any] | None = None, **options: Any):
+async def _setup(
+    hass: HomeAssistant,
+    modbus: dict[str, Any] | None = None,
+    edge_config: dict[str, Any] | None = None,
+    **options: Any,
+):
     FakeFenecon.modbus_values = modbus
+    FakeFenecon.edge_config = edge_config
+    FakeFenecon.write_error = None
     entry = MockConfigEntry(
         domain=DOMAIN, data=USER_INPUT, unique_id="fems123", title="fems123", options=options
     )

@@ -1,4 +1,4 @@
-"""FENECON FEMS: local REST/JSON and Modbus/TCP (read-only in this version)."""
+"""FENECON FEMS: local REST/JSON and Modbus/TCP."""
 
 from __future__ import annotations
 
@@ -9,8 +9,10 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
 
 from .const import (
     CONF_MODBUS_PORT,
@@ -23,9 +25,12 @@ from .const import (
     DOMAIN,
     MANUFACTURER,
 )
+from .control import Control
 from .coordinator import ModbusCoordinator, RestCoordinator
+from .services import async_setup_services
 
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.BUTTON, Platform.SELECT, Platform.SENSOR]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 @dataclass(slots=True)
@@ -34,9 +39,15 @@ class FeneconData:
     system: System
     rest: RestCoordinator
     modbus: ModbusCoordinator | None
+    control: Control
 
 
 type FeneconConfigEntry = ConfigEntry[FeneconData]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    async_setup_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: FeneconConfigEntry) -> bool:
@@ -44,6 +55,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: FeneconConfigEntry) -> b
     client = Fenecon(
         host,
         port=entry.data.get(CONF_PORT, DEFAULT_PORT),
+        # None: use the write app when the system has one.
+        password=None,
         modbus_port=entry.data.get(CONF_MODBUS_PORT, DEFAULT_MODBUS_PORT) or None,
         session=async_get_clientsession(hass),
     )
@@ -70,7 +83,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: FeneconConfigEntry) -> b
             await modbus.async_shutdown()
             modbus = None
 
-    entry.runtime_data = FeneconData(client, system, rest, modbus)
+    control = Control(hass, entry, client, system)
+    entry.runtime_data = FeneconData(client, system, rest, modbus, control)
     dr.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id,
         identifiers={(DOMAIN, entry.entry_id)},
@@ -92,5 +106,7 @@ async def _reload(hass: HomeAssistant, entry: FeneconConfigEntry) -> None:
 async def async_unload_entry(hass: HomeAssistant, entry: FeneconConfigEntry) -> bool:
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
+        # FEMS takes over again once its API timeout has passed.
+        await entry.runtime_data.control.release()
         await entry.runtime_data.client.close()
     return unloaded

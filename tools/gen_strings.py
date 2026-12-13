@@ -116,6 +116,60 @@ TEXT: dict[str, tuple[str, str]] = {
     "already": ("This system is already set up.", "Dieses System ist bereits eingerichtet."),
     "scan_fast": ("Modbus interval (s)", "Modbus-Abfrage (s)"),
     "scan_slow": ("REST interval (s)", "REST-Abfrage (s)"),
+    "setpoint": ("Set-point", "Sollwert"),
+    "control_mode": ("Control", "Führung"),
+    "lead_fems": ("FEMS", "FEMS"),
+    "lead_external": ("External", "Extern"),
+    "release_setpoint": ("Release set-point", "Sollwert freigeben"),
+    "mode_equals": ("Exactly", "Genau"),
+    "mode_at_most": ("At most (limits discharging)", "Höchstens (begrenzt Entladen)"),
+    "mode_at_least": ("At least (limits charging)", "Mindestens (begrenzt Laden)"),
+    "s_set": ("Set storage power", "Speicherleistung vorgeben"),
+    "s_set_desc": (
+        "Holds a power set-point on the storage system until it is released or the duration ends.",
+        "Hält einen Leistungs-Sollwert am Speicher, bis er freigegeben wird oder die Dauer endet.",
+    ),
+    "s_release": ("Release set-point", "Sollwert freigeben"),
+    "s_release_desc": (
+        "Ends the set-point. FEMS takes over again after its timeout.",
+        "Beendet den Sollwert. FEMS übernimmt nach seiner Wartezeit wieder.",
+    ),
+    "f_device": ("Storage system", "Speichersystem"),
+    "f_device_desc": (
+        "Only needed with several storage systems.",
+        "Nur bei mehreren Speichersystemen nötig.",
+    ),
+    "f_mode": ("Kind", "Art"),
+    "f_mode_desc": ("How the value limits the power.", "Wie der Wert die Leistung begrenzt."),
+    "f_power": ("Power", "Leistung"),
+    "f_power_desc": (
+        "Positive discharges, negative charges.",
+        "Positiv entlädt, negativ lädt.",
+    ),
+    "f_duration": ("Duration", "Dauer"),
+    "f_duration_desc": ("Empty: until released.", "Leer: bis zur Freigabe."),
+    "x_fems_leads": (
+        "FEMS leads the storage system. Set Control to External first.",
+        "FEMS führt den Speicher. Zuerst Führung auf Extern stellen.",
+    ),
+    "x_no_write_access": (
+        "The system grants no write access (FEMS write app missing).",
+        "Das System erlaubt keinen Schreibzugriff (FEMS-Schreib-App fehlt).",
+    ),
+    "x_write_failed": ("Writing failed: {error}", "Schreiben fehlgeschlagen: {error}"),
+    "x_device_required": ("Select the storage system.", "Speichersystem auswählen."),
+    "x_unknown_device": (
+        "This device is not a controllable storage system.",
+        "Dieses Gerät ist kein steuerbares Speichersystem.",
+    ),
+    "issue_title": (
+        "FEMS controllers may contradict external set-points",
+        "FEMS-Regler können externen Sollwerten widersprechen",
+    ),
+    "issue_desc": (
+        "Still active in FEMS: {controllers}. Switch them off in the FEMS monitoring while the storage system is controlled externally.",
+        "In FEMS noch aktiv: {controllers}. Im FEMS-Monitoring ausschalten, solange der Speicher extern geführt wird.",
+    ),
     "diagnostic_channels": (
         "Create all channels as disabled diagnostic sensors",
         "Alle Kanäle als deaktivierte Diagnose-Sensoren anlegen",
@@ -134,6 +188,9 @@ def build(lang: int) -> dict[str, object]:
         if key in enums:
             item["state"] = {state: STATES[state][lang] for state in sorted(enums[key])}
         sensors[key] = item
+    sensors["setpoint"] = {"name": t("setpoint")}
+    modes = {k: t(f"mode_{k}") for k in ("equals", "at_most", "at_least")}
+    device_field = {"name": t("f_device"), "description": t("f_device_desc")}
     return {
         "config": {
             "step": {
@@ -158,7 +215,50 @@ def build(lang: int) -> dict[str, object]:
             }
         },
         "device": {key: {"name": names[lang]} for key, names in DEVICES.items()},
-        "entity": {"sensor": sensors},
+        "entity": {
+            "sensor": sensors,
+            "select": {
+                "control_mode": {
+                    "name": t("control_mode"),
+                    "state": {"fems": t("lead_fems"), "external": t("lead_external")},
+                }
+            },
+            "button": {"release_setpoint": {"name": t("release_setpoint")}},
+        },
+        "selector": {"setpoint_mode": {"options": modes}},
+        "services": {
+            "set_ess_power": {
+                "name": t("s_set"),
+                "description": t("s_set_desc"),
+                "fields": {
+                    "device_id": device_field,
+                    "mode": {"name": t("f_mode"), "description": t("f_mode_desc")},
+                    "power": {"name": t("f_power"), "description": t("f_power_desc")},
+                    "duration": {"name": t("f_duration"), "description": t("f_duration_desc")},
+                },
+            },
+            "release": {
+                "name": t("s_release"),
+                "description": t("s_release_desc"),
+                "fields": {"device_id": device_field},
+            },
+        },
+        "exceptions": {
+            k: {"message": t(f"x_{k}")}
+            for k in (
+                "fems_leads",
+                "no_write_access",
+                "write_failed",
+                "device_required",
+                "unknown_device",
+            )
+        },
+        "issues": {
+            "competing_controllers": {
+                "title": t("issue_title"),
+                "description": t("issue_desc"),
+            }
+        },
     }
 
 

@@ -246,7 +246,90 @@
       },
       "voltage_l3": {
         "name": "Spannung L3"
+      },
+      "setpoint": {
+        "name": "Sollwert"
       }
+    },
+    "select": {
+      "control_mode": {
+        "name": "Führung",
+        "state": {
+          "fems": "FEMS",
+          "external": "Extern"
+        }
+      }
+    },
+    "button": {
+      "release_setpoint": {
+        "name": "Sollwert freigeben"
+      }
+    }
+  },
+  "selector": {
+    "setpoint_mode": {
+      "options": {
+        "equals": "Genau",
+        "at_most": "Höchstens (begrenzt Entladen)",
+        "at_least": "Mindestens (begrenzt Laden)"
+      }
+    }
+  },
+  "services": {
+    "set_ess_power": {
+      "name": "Speicherleistung vorgeben",
+      "description": "Hält einen Leistungs-Sollwert am Speicher, bis er freigegeben wird oder die Dauer endet.",
+      "fields": {
+        "device_id": {
+          "name": "Speichersystem",
+          "description": "Nur bei mehreren Speichersystemen nötig."
+        },
+        "mode": {
+          "name": "Art",
+          "description": "Wie der Wert die Leistung begrenzt."
+        },
+        "power": {
+          "name": "Leistung",
+          "description": "Positiv entlädt, negativ lädt."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Leer: bis zur Freigabe."
+        }
+      }
+    },
+    "release": {
+      "name": "Sollwert freigeben",
+      "description": "Beendet den Sollwert. FEMS übernimmt nach seiner Wartezeit wieder.",
+      "fields": {
+        "device_id": {
+          "name": "Speichersystem",
+          "description": "Nur bei mehreren Speichersystemen nötig."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "fems_leads": {
+      "message": "FEMS führt den Speicher. Zuerst Führung auf Extern stellen."
+    },
+    "no_write_access": {
+      "message": "Das System erlaubt keinen Schreibzugriff (FEMS-Schreib-App fehlt)."
+    },
+    "write_failed": {
+      "message": "Schreiben fehlgeschlagen: {error}"
+    },
+    "device_required": {
+      "message": "Speichersystem auswählen."
+    },
+    "unknown_device": {
+      "message": "Dieses Gerät ist kein steuerbares Speichersystem."
+    }
+  },
+  "issues": {
+    "competing_controllers": {
+      "title": "FEMS-Regler können externen Sollwerten widersprechen",
+      "description": "In FEMS noch aktiv: {controllers}. Im FEMS-Monitoring ausschalten, solange der Speicher extern geführt wird."
     }
   }
 }

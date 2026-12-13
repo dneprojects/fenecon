@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Storage set-points: actions `fenecon.set_ess_power` and `fenecon.release`; the value is resent until released.
+- Select "Control" (FEMS / External), set-point sensor and release button per storage system.
+- Hint when FEMS controllers may contradict external set-points.
+
 ## 0.1.0
 
 - Set-up by address; components are detected automatically.

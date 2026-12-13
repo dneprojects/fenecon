@@ -4,18 +4,18 @@ from __future__ import annotations
 
 from typing import Any
 
-from aiofenecon import Component
+from aiofenecon import Component, PowerHold
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import FeneconConfigEntry
 from .catalog import Plan, plan
-from .const import CONF_DIAGNOSTICS, DOMAIN, MANUFACTURER
+from .const import CONF_DIAGNOSTICS
 from .coordinator import ModbusCoordinator, RestCoordinator
+from .entity import component_device, hub_device, unique_prefix
 
 PARALLEL_UPDATES = 0
 
@@ -43,23 +43,10 @@ async def async_setup_entry(
         )
         for item in plans
     )
-
-
-def _device(entry: FeneconConfigEntry, component: Component, on_hub: bool) -> DeviceInfo:
-    if on_hub:
-        return DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
-    info = DeviceInfo(
-        identifiers={(DOMAIN, f"{entry.entry_id}_{component.id}")},
-        manufacturer=MANUFACTURER,
-        model=component.factory or None,
-        via_device=(DOMAIN, entry.entry_id),
+    async_add_entities(
+        SetpointSensor(entry, data.control.hold(ess), data.system.components[ess])
+        for ess in data.control.ess
     )
-    if component.alias and component.alias != component.id:
-        info["name"] = component.alias
-    else:
-        info["translation_key"] = component.kind.value
-        info["translation_placeholders"] = {"id": component.id}
-    return info
 
 
 class FeneconSensor(CoordinatorEntity[ModbusCoordinator | RestCoordinator], SensorEntity):
@@ -76,8 +63,10 @@ class FeneconSensor(CoordinatorEntity[ModbusCoordinator | RestCoordinator], Sens
     ) -> None:
         super().__init__(coordinator)
         self._plan = item
-        self._attr_unique_id = f"{entry.unique_id or entry.entry_id}_{item.address}"
-        self._attr_device_info = _device(entry, component, item.on_hub)
+        self._attr_unique_id = f"{unique_prefix(entry)}_{item.address}"
+        self._attr_device_info = (
+            hub_device(entry) if item.on_hub else component_device(entry, component)
+        )
         if item.translated:
             self._attr_translation_key = item.translation_key
         else:
@@ -107,3 +96,32 @@ class FeneconSensor(CoordinatorEntity[ModbusCoordinator | RestCoordinator], Sens
     def native_value(self) -> Any:
         data = self.coordinator.data or {}
         return self._plan.convert(data.get(self._plan.address))
+
+
+class SetpointSensor(SensorEntity):
+    """The set-point this integration currently holds on a storage system."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "setpoint"
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_native_unit_of_measurement = "W"
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, entry: FeneconConfigEntry, hold: PowerHold, component: Component) -> None:
+        self._hold = hold
+        self._attr_unique_id = f"{unique_prefix(entry)}_{component.id}_setpoint"
+        self._attr_device_info = component_device(entry, component)
+
+    async def async_added_to_hass(self) -> None:
+        self.async_on_remove(self._hold.add_listener(self.async_write_ha_state))
+
+    @property
+    def native_value(self) -> float | None:
+        # No hold is 'unknown': 0 W would be a set-point of its own.
+        return self._hold.watts
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        mode = self._hold.mode
+        return {"mode": mode.name.lower() if mode else None}

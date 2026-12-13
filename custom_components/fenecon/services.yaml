@@ -1,0 +1,34 @@
+set_ess_power:
+  fields:
+    device_id:
+      selector:
+        device:
+          integration: fenecon
+    mode:
+      default: equals
+      selector:
+        select:
+          translation_key: setpoint_mode
+          options:
+            - equals
+            - at_most
+            - at_least
+    power:
+      required: true
+      selector:
+        number:
+          min: -100000
+          max: 100000
+          step: 100
+          unit_of_measurement: W
+          mode: box
+    duration:
+      selector:
+        duration:
+
+release:
+  fields:
+    device_id:
+      selector:
+        device:
+          integration: fenecon

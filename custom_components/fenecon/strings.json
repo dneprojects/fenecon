@@ -246,7 +246,90 @@
       },
       "voltage_l3": {
         "name": "Voltage L3"
+      },
+      "setpoint": {
+        "name": "Set-point"
       }
+    },
+    "select": {
+      "control_mode": {
+        "name": "Control",
+        "state": {
+          "fems": "FEMS",
+          "external": "External"
+        }
+      }
+    },
+    "button": {
+      "release_setpoint": {
+        "name": "Release set-point"
+      }
+    }
+  },
+  "selector": {
+    "setpoint_mode": {
+      "options": {
+        "equals": "Exactly",
+        "at_most": "At most (limits discharging)",
+        "at_least": "At least (limits charging)"
+      }
+    }
+  },
+  "services": {
+    "set_ess_power": {
+      "name": "Set storage power",
+      "description": "Holds a power set-point on the storage system until it is released or the duration ends.",
+      "fields": {
+        "device_id": {
+          "name": "Storage system",
+          "description": "Only needed with several storage systems."
+        },
+        "mode": {
+          "name": "Kind",
+          "description": "How the value limits the power."
+        },
+        "power": {
+          "name": "Power",
+          "description": "Positive discharges, negative charges."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Empty: until released."
+        }
+      }
+    },
+    "release": {
+      "name": "Release set-point",
+      "description": "Ends the set-point. FEMS takes over again after its timeout.",
+      "fields": {
+        "device_id": {
+          "name": "Storage system",
+          "description": "Only needed with several storage systems."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "fems_leads": {
+      "message": "FEMS leads the storage system. Set Control to External first."
+    },
+    "no_write_access": {
+      "message": "The system grants no write access (FEMS write app missing)."
+    },
+    "write_failed": {
+      "message": "Writing failed: {error}"
+    },
+    "device_required": {
+      "message": "Select the storage system."
+    },
+    "unknown_device": {
+      "message": "This device is not a controllable storage system."
+    }
+  },
+  "issues": {
+    "competing_controllers": {
+      "title": "FEMS controllers may contradict external set-points",
+      "description": "Still active in FEMS: {controllers}. Switch them off in the FEMS monitoring while the storage system is controlled externally."
     }
   }
 }

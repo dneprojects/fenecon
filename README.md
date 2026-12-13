@@ -12,8 +12,19 @@ REST/JSON and Modbus/TCP interfaces. No cloud, no extra FEMS app needed for read
   Sum values update every 5 s over Modbus/TCP, the rest every 30 s over REST.
 - **Options:** polling intervals; create every channel as a disabled diagnostic sensor.
 
-This version only reads. Control (set-points, controller settings) follows and
-needs a paid FEMS write app.
+## Control (needs a paid FEMS write app)
+
+Shown only when the system grants write access.
+
+- **Control** (on the FEMS device): *FEMS* leaves the storage system to FEMS;
+  *External* accepts set-points.
+- **Action `fenecon.set_ess_power`:** kind (exactly / at most / at least), power
+  in W (positive discharges, negative charges), optional duration. The value is
+  resent every 30 s; FEMS drops it 60 s after the last one.
+- **Action `fenecon.release`** or the button *Release set-point* ends it.
+
+The integration does not optimise anything itself; that is the job of an
+energy manager calling these actions.
 
 ## Installation
 
